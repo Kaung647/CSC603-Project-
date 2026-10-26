@@ -3,14 +3,16 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+*.pyo
 
 # Django
 db.sqlite3
 media/
 staticfiles/
 
-# API keys
+# API Keys
 .env
+.env.*
 
 # Mac
 .DS_Store
