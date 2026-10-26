@@ -1,164 +1,112 @@
-CSC 603 – AI-Powered Novel and Story Generator
+CSC603 – AI-Powered Novel and Story Generator
 
-Project Overview
+CSC 603 – Generative AI | Fall 2026
 
-This project is developed for CSC 603 – Generative AI at San Francisco State University.
+Welcome to our CSC 603 Capstone Project!
 
-Our goal is to build a web application that allows users to generate creative stories and novels using Generative AI.
+This project focuses on developing an AI-powered web application that generates creative stories and novels based on user input. The application will also support AI-generated illustrations for story chapters and important scenes.
 
-Users can enter a story idea, select a genre, customize the writing style and story length, and generate stories using a Large Language Model (LLM).
+Project Purpose and Objectives:
 
-The application will also support AI-generated illustrations for individual chapters or important scenes.
+* Generate creative stories and novels using Generative AI.
+* Allow users to enter their own story ideas and prompts.
+* Support different genres, including fantasy, horror, romance, and science fiction.
+* Allow users to customize story length and writing style.
+* Generate additional chapters while maintaining story consistency.
+* Generate AI illustrations for chapters and important scenes.
+* Save and retrieve previously generated stories.
+* Explore the integration of Large Language Models (LLMs) and image-generation models.
 
-Main Features
+Technologies Used:
 
-* AI Story Generation: Generate stories based on user-provided text prompts.
-* Genre Selection: Choose fantasy, horror, romance, science fiction, and other genres.
-* Story Customization: Select story length and writing style.
-* Chapter Continuation: Generate additional chapters while maintaining storyline consistency.
-* AI Image Generation: Generate illustrations for chapters and important scenes.
-* Story Saving: Save generated stories and retrieve them later.
-* Character Consistency: Maintain important character and plot information across chapters.
+* Python – Backend programming.
+* Django – Web application framework.
+* HTML, CSS, JavaScript – Frontend development.
+* OpenAI API / LLM – AI story and novel generation.
+* Image Generation API – AI-generated illustrations.
+* SQLite – Database management.
+* GitHub – Version control and team collaboration.
 
-Technologies
+Project Structure:
 
-Component	Technology
-Backend	Python, Django
-Frontend	HTML, CSS, JavaScript
-AI Text Generation	OpenAI API or open-source LLM
-AI Image Generation	Image Generation API
-Database	SQLite
-Version Control	Git and GitHub
+Frontend:
 
-Project Structure
+* Website design and user interface.
+* Story input form and customization options.
+* Display generated stories and illustrations.
 
-The planned project structure is:
+Backend:
 
-CSC603-Project/
-│
-├── frontend/
-│   ├── templates/
-│   │   └── index.html
-│   └── static/
-│       ├── css/
-│       │   └── style.css
-│       └── js/
-│           └── script.js
-│
-├── backend/
-│   ├── manage.py
-│   ├── story_generator/
-│   └── stories/
-│
-├── .gitignore
-├── README.md
-└── requirements.txt
+* Django application and server.
+* AI model integration.
+* Story and chapter generation.
+* Database management and story storage.
 
-Installation
+Main Features:
 
-1. Clone the Repository
+1. Story Generation: Users enter a prompt, and AI generates a story.
+2. Genre Selection: Users choose their preferred story genre.
+3. Story Customization: Users select the desired length and writing style.
+4. Chapter Continuation: AI generates additional chapters based on previous content.
+5. AI Image Generation: AI creates illustrations for chapters and important scenes.
+6. Story Management: Users can save and access generated stories.
 
-git clone https://github.com/Kaung647/CSC603-Project.git
-cd CSC603-Project
+Project Development Plan:
 
-2. Create a Virtual Environment
+* Phase 1: Project setup and GitHub repository creation.
+* Phase 2: Frontend website development.
+* Phase 3: Backend development and AI text generation.
+* Phase 4: AI image generation integration.
+* Phase 5: Database integration and chapter continuation.
+* Phase 6: Testing, improvements, and final presentation.
 
-python3 -m venv venv
-source venv/bin/activate
-
-3. Install Dependencies
-
-pip install -r requirements.txt
-
-4. Run Django
-
-cd backend
-python manage.py migrate
-python manage.py runserver
-
-Open your browser:
-
-http://127.0.0.1:8000/
-
-Note: The application is currently under development. AI generation features are not yet implemented.
-
-Development Plan
-
-Phase 1: Project Setup
-
-* Initialize Django.
-* Create frontend and backend folders.
-* Set up GitHub.
-
-Phase 2: Frontend Development
-
-* Design the homepage.
-* Create the story input form.
-* Add genre and writing-style selection.
-* Display generated stories.
-
-Phase 3: AI Integration
-
-* Integrate an LLM API.
-* Generate stories based on user prompts.
-* Implement chapter continuation.
-
-Phase 4: Image Generation
-
-* Integrate an image-generation API.
-* Generate cover images and chapter illustrations.
-
-Phase 5: Database Integration
-
-* Save stories and chapters.
-* Implement story retrieval.
-* Maintain character and storyline consistency.
-
-Phase 6: Testing and Presentation
-
-* Test application functionality.
-* Fix bugs.
-* Prepare the final report and presentation.
-
-Team Members
+Team Members:
 
 * Brandon Sanchez
 * Kaung Khant Kyaw
 * Johnson Ni
 
-Collaboration Guidelines
+How to Run the Project:
 
-Each team member should work on their assigned feature branch.
+1. Clone the repository:
 
-Create a branch:
+git clone https://github.com/Kaung647/CSC603-Project.git
 
-git checkout -b feature/your-feature
+2. Navigate to the project directory:
 
-After making changes:
+cd CSC603-Project
 
-git add .
-git commit -m "Describe your changes"
-git push -u origin feature/your-feature
+3. Create and activate a virtual environment:
 
-Create a Pull Request on GitHub to merge your changes into the main branch.
+python3 -m venv venv
+source venv/bin/activate
 
-Do not upload API keys, passwords, or virtual environment files.
+4. Install dependencies:
 
-Project Status
+pip install -r requirements.txt
 
-In Development
+5. Start the Django server:
 
-Current progress:
+cd backend
+python manage.py migrate
+python manage.py runserver
 
-* Django project initialized.
-* GitHub repository created.
-* Frontend and backend folder structure started.
-* Django database migrations completed.
-* AI integration pending.
+6. Open the application:
 
-Course
+http://127.0.0.1:8000/
 
-CSC 603 – Generative AI
-San Francisco State University
-Fall 2026# CSC603-Project-
-CSC 603 Generative AI Capstone Project – AI-Powered Novel and Story Generator
+General Expectations for Team Members:
+
+* Work on assigned project components.
+* Use separate GitHub branches for development.
+* Commit and push code regularly.
+* Create pull requests before merging into the main branch.
+* Communicate with teammates about changes and progress.
+* Test code before submitting pull requests.
+* Never upload API keys or sensitive information to GitHub.
+
+Project Status:
+
+Currently Under Development
+
+The initial Django backend and GitHub repository have been set up. Frontend development and AI integration are in progress.
