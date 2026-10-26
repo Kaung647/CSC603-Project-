@@ -19,3 +19,7 @@ staticfiles/
 
 # VS Code
 .vscode/
+# Old root-level Django files
+/manage.py
+/stories/
+/story_generator/
