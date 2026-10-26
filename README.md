@@ -95,16 +95,6 @@ python manage.py runserver
 
 http://127.0.0.1:8000/
 
-General Expectations for Team Members:
-
-* Work on assigned project components.
-* Use separate GitHub branches for development.
-* Commit and push code regularly.
-* Create pull requests before merging into the main branch.
-* Communicate with teammates about changes and progress.
-* Test code before submitting pull requests.
-* Never upload API keys or sensitive information to GitHub.
-
 Project Status:
 
 Currently Under Development
