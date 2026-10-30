@@ -1,0 +1,275 @@
+
+/* ==============================
+   GENERAL STYLES
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(
+        135deg,
+        #0f172a,
+        #30205b
+    );
+    min-height: 100vh;
+}
+
+/* ==============================
+   AUTHENTICATION CONTAINER
+============================== */
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* ==============================
+   LOGIN / REGISTER CARD
+============================== */
+
+.auth-card {
+    background: #ffffff;
+    padding: 40px;
+    width: 100%;
+    max-width: 430px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+}
+
+/* ==============================
+   WEBSITE LOGO
+============================== */
+
+h1 {
+    text-align: center;
+    font-size: 30px;
+    color: #1e293b;
+}
+
+h1 span {
+    color: #7c3aed;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 8px;
+    margin-bottom: 30px;
+}
+
+/* ==============================
+   HEADINGS
+============================== */
+
+h2 {
+    font-size: 24px;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+/* ==============================
+   FORM LABELS
+============================== */
+
+label {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #334155;
+}
+
+/* ==============================
+   INPUT FIELDS
+============================== */
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #ffffff;
+    color: #1e293b;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(
+        124, 58, 237, 0.12
+    );
+}
+
+/* ==============================
+   PASSWORD CONTAINER
+   Used by Register page
+============================== */
+
+.password-container {
+    position: relative;
+}
+
+.password-container input {
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #7c3aed;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* ==============================
+   FORGOT PASSWORD LINK
+============================== */
+
+.forgot-password {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+    margin-bottom: 5px;
+}
+
+.forgot-password a {
+    color: #7c3aed;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.forgot-password a:hover {
+    text-decoration: underline;
+}
+
+/* ==============================
+   LOGIN / REGISTER BUTTON
+============================== */
+
+.btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #7c3aed;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background: #6d28d9;
+}
+
+.btn:focus-visible,
+a:focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+/* ==============================
+   REGISTER / LOGIN LINKS
+============================== */
+
+.footer-text {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.footer-text a {
+    color: #7c3aed;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.footer-text a:hover {
+    text-decoration: underline;
+}
+
+/* ==============================
+   VALIDATION MESSAGES
+============================== */
+
+.message {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+.message:empty {
+    display: none;
+}
+
+.message.success {
+    color: #15803d;
+}
+
+.message.error {
+    color: #dc2626;
+}
+
+/* ==============================
+   FORGOT PASSWORD PAGE ICON
+============================== */
+
+.reset-icon {
+    width: 60px;
+    height: 60px;
+    background: #ede9fe;
+    color: #7c3aed;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    margin: 0 auto 25px;
+}
+
+/* ==============================
+   MOBILE RESPONSIVENESS
+============================== */
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 25px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+}
