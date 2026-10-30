@@ -21,7 +21,7 @@ Technologies Used:
 
 * Python – Backend programming.
 * Django – Web application framework.
-* HTML, CSS, JavaScript – Frontend development.
+* HTML, CSS, JavaScript(REACT)– Frontend development.
 * OpenAI API / LLM – AI story and novel generation.
 * Image Generation API – AI-generated illustrations.
 * SQLite – Database management.
