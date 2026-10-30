@@ -23,3 +23,14 @@ staticfiles/
 /manage.py
 /stories/
 /story_generator/
+# Node / React
+node_modules/
+dist/
+build/
+npm-debug.log*
+
+# Allow an example env file to be committed
+!.env.example
+
+# Windows
+Thumbs.db
