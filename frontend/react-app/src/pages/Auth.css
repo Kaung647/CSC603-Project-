@@ -1,0 +1,205 @@
+
+/* ===== General Styles ===== */
+
+.auth-screen, .auth-screen * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+.auth-screen .auth-screen {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #30205b);
+    min-height: 100vh;
+}
+
+/* ===== Authentication Layout ===== */
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.auth-card {
+    background: #ffffff;
+    padding: 40px;
+    width: 100%;
+    max-width: 430px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== Branding ===== */
+.auth-screen h1 {
+    text-align: center;
+    font-size: 30px;
+    color: #1e293b;
+}
+.auth-screen h1 span {
+    color: #7c3aed;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+    margin: 8px 0 30px;
+}
+
+/* ===== Headings ===== */
+.auth-screen h2 {
+    font-size: 24px;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+/* ===== Form Fields ===== */
+.auth-screen label {
+    display: block;
+    margin: 16px 0 7px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #334155;
+}
+.auth-screen input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    color: #1e293b;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.auth-screen input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+/* ===== Forgot Password Link ===== */
+
+.forgot-password {
+    text-align: right;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+.forgot-password a {
+    color: #7c3aed;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.forgot-password a:hover {
+    text-decoration: underline;
+}
+
+/* ===== Buttons ===== */
+
+.btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #7c3aed;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background: #6d28d9;
+}
+
+.btn:focus-visible,
+a:focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+/* ===== Footer ===== */
+
+.footer-text {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.footer-text a {
+    color: #7c3aed;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.footer-text a:hover {
+    text-decoration: underline;
+}
+
+/* ===== Messages ===== */
+
+.message {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+.message:empty {
+    display: none;
+}
+
+.message.info {
+    color: #6d28d9;
+}
+
+.message.error {
+    color: #dc2626;
+}
+
+/* ===== Forgot Password Icon ===== */
+
+.reset-icon {
+    width: 60px;
+    height: 60px;
+    background: #ede9fe;
+    color: #7c3aed;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    margin: 0 auto 25px;
+}
+
+/* ===== Responsive Design ===== */
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 25px;
+    }
+.auth-screen h1 {
+        font-size: 26px;
+    }
+.auth-screen h2 {
+        font-size: 21px;
+    }
+}
+
+.auth-screen{min-height:calc(100vh - 140px);background:linear-gradient(135deg,#0f172a,#30205b);color:#1e293b}.auth-screen .auth-container{min-height:calc(100vh - 140px)}.auth-screen .auth-card h1{font-size:30px;color:#1e293b}.auth-screen .auth-card h2{font-size:24px;color:#1e293b}.auth-screen .auth-card input{display:block;width:100%}.auth-screen .auth-card .message.success{color:#15803d}
+
+.auth-screen .auth-link,.auth-screen .auth-back{background:none;border:0;color:#7c3aed;font-weight:600;padding:0;cursor:pointer;text-decoration:none}.auth-screen .auth-link:hover,.auth-screen .auth-back:hover{text-decoration:underline}.auth-screen .auth-card .btn{display:block}.auth-screen .auth-card .forgot-password{margin-top:10px}
