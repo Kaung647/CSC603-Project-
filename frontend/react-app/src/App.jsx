@@ -1,5 +1,5 @@
 import { Login, Register, ForgotPassword } from './pages/AuthPages'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import MyStories from './pages/MyStories'
 import { saveStory } from './utils/storyLibrary'
 import './App.css'
@@ -7,6 +7,7 @@ import CreateStory from './pages/CreateStory'
 import StoryOutline from './pages/StoryOutline'
 import StoryReader from './pages/StoryReader'
 import Storyboard from './pages/Storyboard'
+import { clearToken, currentUser, getToken, logout } from './utils/api'
 
 const features = [
   { icon: '✦', title: 'Multi-Agent Story Generation', description: 'Plan, write, and review stories with specialized AI agents.' },
@@ -26,6 +27,24 @@ function App() {
   const [approvedChapters, setApprovedChapters] = useState(null)
   const [storyboardChapters, setStoryboardChapters] = useState([])
   const [storyboardInitialChapter, setStoryboardInitialChapter] = useState(1)
+  const [user, setUser] = useState(() => { try { return JSON.parse(localStorage.getItem('storyforge_user')) } catch { return null } })
+
+  useEffect(() => {
+    if (getToken()) currentUser().catch(() => { clearToken(); setUser(null) })
+  }, [])
+
+  function handleAuthenticated(data) {
+    localStorage.setItem('storyforge_token', data.token)
+    localStorage.setItem('storyforge_user', JSON.stringify(data.user))
+    setUser(data.user)
+    setPage('home')
+    window.scrollTo(0, 0)
+  }
+
+  async function handleLogout() {
+    try { await logout() } catch { /* token may already be invalid */ }
+    clearToken(); setUser(null); setPage('home')
+  }
 
   function openCreate() {
     setActiveId(null)
@@ -102,10 +121,10 @@ function App() {
           <button type="button" onClick={openLibrary}>My Stories</button>
           <button type="button" onClick={() => storyData && storyboardChapters.length ? openStoryboard() : setNotice('Create a story and generate a chapter first to open Storyboard Studio.')}>Storyboard Studio</button>
         </nav>
-        <button className="login-button" type="button" onClick={() => openAuth('login')}>Log In <span>↗</span></button>
+        {user ? <div className="account-actions"><span className="welcome">Hi, {user.username}</span><button className="login-button" type="button" onClick={handleLogout}>Log Out</button></div> : <button className="login-button" type="button" onClick={() => openAuth('login')}>Log In <span>↗</span></button>}
       </header>
 
-      {page === 'login' ? <Login onNavigate={openAuth} /> : page === 'register' ? <Register onNavigate={openAuth} /> : page === 'forgot' ? <ForgotPassword onNavigate={openAuth} /> : page === 'library' ? <MyStories onCreate={openCreate} onOpen={item => openSaved(item)} onStoryboard={item => openSaved(item, true)} /> : page === 'storyboard' && storyData && storyboardChapters.length ? <Storyboard story={storyData} chapters={storyboardChapters} initialChapter={storyboardInitialChapter} initialBoards={savedBoards} onBoardsChange={updateBoards} onBack={() => { setPage('reader'); window.scrollTo(0, 0) }} /> : page === 'reader' && storyData && approvedChapters ? <StoryReader key={activeId || 'new'} story={storyData} outline={approvedChapters} initialChapters={savedChapters} onBack={() => setPage('outline')} onStoryboard={openStoryboard} onChaptersChange={updateChapters} /> : page === 'outline' && storyData ? <StoryOutline key={JSON.stringify(storyData)} story={storyData} onBack={() => setPage('create')} onApproved={approveOutline} /> : page === 'create' ? <CreateStory onBack={() => setPage('home')} onGenerateOutline={data => { setActiveId(null); setStoryData(data); setPage('outline'); window.scrollTo(0, 0) }} /> : <main id="home">
+      {page === 'login' ? <Login onNavigate={openAuth} onAuthenticated={handleAuthenticated} /> : page === 'register' ? <Register onNavigate={openAuth} onAuthenticated={handleAuthenticated} /> : page === 'forgot' ? <ForgotPassword onNavigate={openAuth} /> : page === 'library' ? <MyStories onCreate={openCreate} onOpen={item => openSaved(item)} onStoryboard={item => openSaved(item, true)} /> : page === 'storyboard' && storyData && storyboardChapters.length ? <Storyboard story={storyData} chapters={storyboardChapters} initialChapter={storyboardInitialChapter} initialBoards={savedBoards} onBoardsChange={updateBoards} onBack={() => { setPage('reader'); window.scrollTo(0, 0) }} /> : page === 'reader' && storyData && approvedChapters ? <StoryReader key={activeId || 'new'} story={storyData} outline={approvedChapters} initialChapters={savedChapters} onBack={() => setPage('outline')} onStoryboard={openStoryboard} onChaptersChange={updateChapters} /> : page === 'outline' && storyData ? <StoryOutline key={JSON.stringify(storyData)} story={storyData} onBack={() => setPage('create')} onApproved={approveOutline} /> : page === 'create' ? <CreateStory onBack={() => setPage('home')} onGenerateOutline={data => { setActiveId(null); setStoryData(data); setPage('outline'); window.scrollTo(0, 0) }} /> : <main id="home">
         <section className="hero">
           <div className="hero-glow glow-one" aria-hidden="true" />
           <div className="hero-glow glow-two" aria-hidden="true" />
