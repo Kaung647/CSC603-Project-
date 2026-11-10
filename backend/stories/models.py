@@ -50,3 +50,26 @@ class Story(models.Model):
 
     def __str__(self):
         return self.title
+
+class Chapter(models.Model):
+    story = models.ForeignKey(
+        Story,
+        on_delete=models.CASCADE,
+        related_name="chapters"
+    )
+
+    number = models.PositiveIntegerField()
+    title = models.CharField(max_length=200)
+    text = models.TextField()
+    summary = models.TextField()
+    choices = models.JSONField(default=list)
+    chosen_choice = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Story title: {self.story}, Chapter: {self.number}, Chapter Title: {self.title} "
+
+    class Meta:
+        ordering = ["number"]
+        unique_together = ["story", "number"]
+
