@@ -5,11 +5,16 @@ from rest_framework import generics, permissions, status
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .services.story_generator import generate_first_chapter, StoryGenerationError
+from rest_framework.exceptions import APIException
 
 from .models import Story
 from .serializers import StorySerializer
 
 User = get_user_model()
+
+class GenerationUnavailable(APIException):
+    status_code = 503
 
 
 def user_payload(user):
@@ -87,6 +92,11 @@ class StoryListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         if self.request.user.is_authenticated:
-            serializer.save(user=self.request.user)
+            story = serializer.save(user=self.request.user)
         else:
-            serializer.save()
+            story = serializer.save()
+        try:
+            generate_first_chapter(story)
+        except StoryGenerationError as e:
+            story.delete()
+            raise GenerationUnavailable(str(e))
