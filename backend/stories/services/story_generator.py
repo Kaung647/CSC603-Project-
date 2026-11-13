@@ -20,6 +20,8 @@ def generate_first_chapter(story:Story):
 
             Reply only with a JSON object with these keys: title, text, summary in 2 to 3 sentences, and choices, a list of exactly 3 short options for what happens next.
             No markdown and no text outside the JSON.
+            Give chapter its own title, different from {story.title}
+            write the choices in 3rd person, about {story.main_character}
     """
     try:
         raw = generate(prompt,json_mode=True)
@@ -29,7 +31,6 @@ def generate_first_chapter(story:Story):
     except json.JSONDecodeError:
         raise StoryGenerationError("Gemini returned invalid JSON.")
 
-    # check that the keys exist and choices has 3 items here
 
     for key in ["title", "text", "summary", "choices"]:
         if key not in data:
