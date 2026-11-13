@@ -84,5 +84,19 @@ def generate_next_chapter(story, choice):
     for key in ["title", "text", "summary", "choices"]:
         if key not in data:
             raise StoryGenerationError(f"Gemini response is missing '{key}'.")
-        if not isinstance(data["choices"], list) or len(data["choices"]) != 3:
-            raise StoryGenerationError("Gemini must return exactly 3 choices.")
+    if not isinstance(data["choices"], list) or len(data["choices"]) != 3:
+        raise StoryGenerationError("Gemini must return exactly 3 choices.")
+
+    last_chapter.chosen_choice = choice
+    last_chapter.save()
+
+    chapter = Chapter.objects.create(
+        story=story,
+        number=next_number,
+        title=data["title"],
+        text=data["text"],
+        choices=data["choices"],
+        summary=data["summary"]
+    )
+
+    return chapter
