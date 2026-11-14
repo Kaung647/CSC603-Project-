@@ -1,15 +1,16 @@
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import generics, permissions, status
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .services.story_generator import generate_first_chapter, StoryGenerationError
+from .services.story_generator import generate_first_chapter, StoryGenerationError, generate_next_chapter
 from rest_framework.exceptions import APIException
 
 from .models import Story
-from .serializers import StorySerializer
+from .serializers import StorySerializer, ChapterSerializer
 
 User = get_user_model()
 
@@ -100,3 +101,19 @@ class StoryListCreateView(generics.ListCreateAPIView):
         except StoryGenerationError as e:
             story.delete()
             raise GenerationUnavailable(str(e))
+
+class NextChapterView(APIView):
+    def post(self, request, pk):
+        story = get_object_or_404(Story, pk=pk, user = request.user)
+
+        choice = request.data.get("choice", "").strip()
+        if not choice:
+            return Response({"detail": "choice is required"}, status=400)
+
+        if not story.chapters.exists():
+            return Response({"detail": "no Chapter found"}, status=400)
+        try:
+            chapter = generate_next_chapter(story, choice)
+        except StoryGenerationError as e:
+            raise GenerationUnavailable(str(e))
+        return Response(ChapterSerializer(chapter).data, status=201)
