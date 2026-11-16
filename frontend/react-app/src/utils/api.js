@@ -35,4 +35,21 @@ export function currentUser() {
   return request('/auth/me/')
 }
 
+export function nextChapter(storyId, choice) {
+  return request(`/stories/${storyId}/chapters/`, {
+    method: 'POST',
+    body: JSON.stringify({ choice }),
+  })
+}
+
+export function reviewChapter(storyId, chapterId) {
+  return request(`/stories/${storyId}/chapters/${chapterId}/review/`, {
+    method: 'POST',
+  })
+}
+
+export function getStoryMemory(storyId, query = '') {
+  return request(`/stories/${storyId}/memory/${query ? `?q=${encodeURIComponent(query)}` : ''}`)
+}
+
 export { API_URL }

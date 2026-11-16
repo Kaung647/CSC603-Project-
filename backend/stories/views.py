@@ -7,6 +7,8 @@ from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .services.story_generator import generate_first_chapter, StoryGenerationError, generate_next_chapter
+from .services.agents import AgentError, review_chapter
+from .services.memory import rebuild_memory, retrieve_context
 from rest_framework.exceptions import APIException
 
 from .models import Story
@@ -74,6 +76,40 @@ class LogoutView(APIView):
 class CurrentUserView(APIView):
     def get(self, request):
         return Response(user_payload(request.user))
+
+
+class StoryMemoryView(APIView):
+    def get_story(self, request, pk):
+        return get_object_or_404(Story, pk=pk, user=request.user)
+
+    def get(self, request, pk):
+        story = self.get_story(request, pk)
+        memories = retrieve_context(story, request.query_params.get("q", ""), 30)
+        return Response([{
+            "id": item.id, "kind": item.kind, "key": item.key, "value": item.value,
+            "source_chapter": item.source_chapter, "confidence": item.confidence,
+        } for item in memories])
+
+    def post(self, request, pk):
+        story = self.get_story(request, pk)
+        rebuild_memory(story)
+        return self.get(request, pk)
+
+
+class StoryReviewView(APIView):
+    def post(self, request, pk, chapter_id):
+        story = get_object_or_404(Story, pk=pk, user=request.user)
+        chapter = get_object_or_404(story.chapters, pk=chapter_id)
+        try:
+            review = review_chapter(chapter)
+        except AgentError as exc:
+            return Response({"detail": str(exc)}, status=503)
+        return Response({
+            "id": review.id, "agent": review.agent, "chapter": chapter.id,
+            "overall_score": review.overall_score, "strengths": review.strengths,
+            "issues": review.issues, "suggestions": review.suggestions,
+            "summary": review.summary, "created_at": review.created_at,
+        }, status=201)
 
 
 def health_check(request):

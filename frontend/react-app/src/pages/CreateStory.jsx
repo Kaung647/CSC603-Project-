@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './CreateStory.css'
+import { getToken } from '../utils/api'
 
 const initial = {
   title: '',
@@ -72,7 +73,8 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
         {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            Authorization: `Token ${getToken()}`
           },
           body: JSON.stringify({
             title: form.title.trim() || 'Untitled Story',
@@ -107,7 +109,8 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
       // Navigate to the Story Outline page
       onGenerateOutline?.({
         ...form,
-        id: savedStory.id
+        id: savedStory.id,
+        backendChapters: savedStory.chapters || []
       })
 
     } catch (error) {
