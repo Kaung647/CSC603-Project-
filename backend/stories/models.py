@@ -73,3 +73,40 @@ class Chapter(models.Model):
         ordering = ["number"]
         unique_together = ["story", "number"]
 
+
+class StoryMemory(models.Model):
+    MEMORY_KINDS = [
+        ("fact", "Fact"),
+        ("character", "Character"),
+        ("setting", "Setting"),
+        ("event", "Event"),
+        ("thread", "Open thread"),
+    ]
+
+    story = models.ForeignKey(Story, on_delete=models.CASCADE, related_name="memories")
+    kind = models.CharField(max_length=30, choices=MEMORY_KINDS, default="fact")
+    key = models.CharField(max_length=120)
+    value = models.TextField()
+    source_chapter = models.PositiveIntegerField(null=True, blank=True)
+    confidence = models.FloatField(default=1.0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-confidence", "-updated_at"]
+        unique_together = [("story", "key")]
+
+
+class AgentReview(models.Model):
+    story = models.ForeignKey(Story, on_delete=models.CASCADE, related_name="reviews")
+    chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, related_name="reviews", null=True, blank=True)
+    agent = models.CharField(max_length=40, default="review")
+    overall_score = models.PositiveIntegerField(default=0)
+    strengths = models.JSONField(default=list)
+    issues = models.JSONField(default=list)
+    suggestions = models.JSONField(default=list)
+    summary = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
