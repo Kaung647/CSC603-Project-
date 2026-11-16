@@ -8,4 +8,5 @@ urlpatterns = [
     path("auth/logout/", views.LogoutView.as_view(), name="auth-logout"),
     path("auth/me/", views.CurrentUserView.as_view(), name="auth-me"),
     path("stories/", views.StoryListCreateView.as_view(), name="story-list"),
+    path("stories/<int:pk>/chapters/", views.NextChapterView.as_view(), name="story-next-chapter")
 ]
