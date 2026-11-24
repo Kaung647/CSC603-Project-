@@ -14,7 +14,7 @@ class AgentError(Exception):
 def _json(prompt):
     try:
         return json.loads(generate(prompt, json_mode=True))
-    except (json.JSONDecodeError, errors.APIError) as exc:
+    except (json.JSONDecodeError, errors.APIError, RuntimeError, ValueError) as exc:
         raise AgentError("The AI agent is temporarily unavailable or returned invalid JSON.") from exc
 
 
@@ -37,6 +37,9 @@ Story premise: {story.description}
 Main character: {story.main_character} — {story.character_description}
 Setting: {story.setting}
 Style: {story.writing_style}; audience: {story.target_audience}; length: {story.chapter_length}
+Approved story outline: {json.dumps(story.outline)}
+Current chapter plan: {json.dumps(story.outline[number - 1]) if number <= len(story.outline) else 'No plan'}
+Follow the plan when compatible with the reader choice; prioritize the reader choice and established facts.
 Reader choice: {choice}
 Relevant RAG memory:
 {memory}

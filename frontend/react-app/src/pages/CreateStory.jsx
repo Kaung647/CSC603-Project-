@@ -1,6 +1,6 @@
 import { useState } from 'react'
+import { createStory } from '../utils/api'
 import './CreateStory.css'
-import { getToken } from '../utils/api'
 
 const initial = {
   title: '',
@@ -21,7 +21,9 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
     try {
       return {
         ...initial,
-        ...JSON.parse(localStorage.getItem('ai-story-draft') || '{}')
+        ...JSON.parse(
+          localStorage.getItem('ai-story-draft') || '{}'
+        )
       }
     } catch {
       return initial
@@ -34,21 +36,37 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState('')
 
+  // Update form values
   const set = (field, value) => {
-    setForm(old => ({ ...old, [field]: value }))
+    setForm(old => ({
+      ...old,
+      [field]: value
+    }))
+
     setSaved(false)
     setApiError('')
-    setErrors(old => ({ ...old, [field]: '' }))
+
+    setErrors(old => ({
+      ...old,
+      [field]: ''
+    }))
   }
 
+  // Save draft locally
   const save = () => {
-    localStorage.setItem('ai-story-draft', JSON.stringify(form))
+    localStorage.setItem(
+      'ai-story-draft',
+      JSON.stringify(form)
+    )
+
     setSaved(true)
   }
 
-  // Send story information to Django
+  // Submit story to Django
   const submit = async (event) => {
     event.preventDefault()
+
+    if (loading) return
 
     const next = {}
 
@@ -62,69 +80,76 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
 
     setErrors(next)
 
-    if (Object.keys(next).length) return
+    if (Object.keys(next).length > 0) return
 
     setLoading(true)
     setApiError('')
 
     try {
-      const response = await fetch(
-        'http://127.0.0.1:8000/api/stories/',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Token ${getToken()}`
-          },
-          body: JSON.stringify({
-            title: form.title.trim() || 'Untitled Story',
-            description: form.description,
-            genre: form.genre === 'Science Fiction'
-              ? 'Sci-Fi'
-              : form.genre,
-            writing_style: form.style,
-            target_audience: form.audience,
-            main_character: form.protagonist,
-            character_description: form.characterDetails,
-            setting: form.setting,
-            number_of_chapters: Number(form.chapters),
-            chapter_length: form.length,
-            ending_type: form.ending
-          })
-        }
-      )
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}))
-        throw new Error(JSON.stringify(errorData))
+      // Convert React form fields to Django model fields
+      const payload = {
+        title: form.title.trim() || 'Untitled Story',
+        description: form.description.trim(),
+        genre:
+          form.genre === 'Science Fiction'
+            ? 'Sci-Fi'
+            : form.genre,
+        writing_style: form.style,
+        target_audience: form.audience,
+        main_character: form.protagonist.trim(),
+        character_description: form.characterDetails,
+        setting: form.setting,
+        number_of_chapters: Number(form.chapters),
+        chapter_length: form.length,
+        ending_type: form.ending
       }
 
-      const savedStory = await response.json()
+      // Send authenticated request to Django
+      const savedStory = await createStory(payload)
 
-      console.log('Story saved successfully:', savedStory)
+      console.log(
+        'Story created successfully:',
+        savedStory
+      )
 
-      // Keep the existing local draft functionality
+      // Save draft in browser
       save()
 
-      // Navigate to the Story Outline page
+      // Store backend response for later use
+      localStorage.setItem(
+        'storyforge-current-story',
+        JSON.stringify(savedStory)
+      )
+
+      // Continue to Story Outline page
       onGenerateOutline?.({
         ...form,
         id: savedStory.id,
-        backendChapters: savedStory.chapters || []
+        backendStory: savedStory
       })
 
     } catch (error) {
-      console.error('Error saving story:', error)
+      console.error(
+        'Error creating story:',
+        error
+      )
 
       setApiError(
-        'Unable to save story. Please check your Django server.'
+        error.message ||
+        'Unable to create story. Please try again.'
       )
     } finally {
       setLoading(false)
     }
   }
 
-  const field = (label, name, placeholder, required = false) => (
+  // Text input component
+  const field = (
+    label,
+    name,
+    placeholder,
+    required = false
+  ) => (
     <label className="story-field">
       <span>
         {label} {required && <b>*</b>}
@@ -132,23 +157,30 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
 
       <input
         value={form[name]}
-        onChange={e => set(name, e.target.value)}
+        onChange={e =>
+          set(name, e.target.value)
+        }
         placeholder={placeholder}
       />
 
       {errors[name] && (
-        <small className="field-error">{errors[name]}</small>
+        <small className="field-error">
+          {errors[name]}
+        </small>
       )}
     </label>
   )
 
+  // Dropdown component
   const select = (label, name, options) => (
     <label className="story-field">
       <span>{label}</span>
 
       <select
         value={form[name]}
-        onChange={e => set(name, e.target.value)}
+        onChange={e =>
+          set(name, e.target.value)
+        }
       >
         {options.map(option => (
           <option key={option} value={option}>
@@ -163,6 +195,7 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
     <main className="create-page">
       <div className="create-wrap">
 
+        {/* Back button */}
         <button
           className="back-link"
           type="button"
@@ -171,6 +204,7 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
           ← Back to Home
         </button>
 
+        {/* Heading */}
         <div className="create-heading">
           <div className="section-kicker">
             THE FIRST PAGE OF YOUR ADVENTURE
@@ -188,14 +222,14 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
 
         <div className="create-layout">
 
+          {/* Story form */}
           <form
             className="story-form"
             onSubmit={submit}
             noValidate
           >
 
-            {/* SECTION 1 */}
-
+            {/* Section 1 */}
             <div className="form-section">
               <h2>
                 <span>01</span> Your Story Idea
@@ -216,7 +250,10 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
                   rows="5"
                   value={form.description}
                   onChange={e =>
-                    set('description', e.target.value)
+                    set(
+                      'description',
+                      e.target.value
+                    )
                   }
                   placeholder="A young warrior discovers a mysterious map that leads to a forgotten kingdom..."
                 />
@@ -270,8 +307,7 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
               </div>
             </div>
 
-            {/* SECTION 2 */}
-
+            {/* Section 2 */}
             <div className="form-section">
               <h2>
                 <span>02</span> Characters & World
@@ -304,15 +340,17 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
                   rows="3"
                   value={form.characterDetails}
                   onChange={e =>
-                    set('characterDetails', e.target.value)
+                    set(
+                      'characterDetails',
+                      e.target.value
+                    )
                   }
                   placeholder="e.g. Alex is a brave 21-year-old warrior with black hair and a fear of deep water."
                 />
               </label>
             </div>
 
-            {/* SECTION 3 */}
-
+            {/* Section 3 */}
             <div className="form-section">
               <h2>
                 <span>03</span> Story Preferences
@@ -329,7 +367,11 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
                 {select(
                   'Chapter length',
                   'length',
-                  ['Short', 'Medium', 'Long']
+                  [
+                    'Short',
+                    'Medium',
+                    'Long'
+                  ]
                 )}
 
                 {select(
@@ -347,14 +389,14 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
               </div>
             </div>
 
-            {/* BUTTONS */}
-
+            {/* Action buttons */}
             <div className="form-actions">
 
               <button
                 className="draft-button"
                 type="button"
                 onClick={save}
+                disabled={loading}
               >
                 Save Draft
               </button>
@@ -365,28 +407,35 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
                 disabled={loading}
               >
                 {loading
-                  ? 'Saving Story...'
+                  ? 'Generating Story...'
                   : 'Generate Outline →'}
               </button>
 
             </div>
 
+            {/* Success message */}
             {saved && (
-              <p className="save-message" role="status">
+              <p
+                className="save-message"
+                role="status"
+              >
                 ✓ Draft saved in this browser.
               </p>
             )}
 
+            {/* API error */}
             {apiError && (
-              <p className="field-error" role="alert">
+              <p
+                className="field-error"
+                role="alert"
+              >
                 {apiError}
               </p>
             )}
 
           </form>
 
-          {/* RIGHT SIDEBAR */}
-
+          {/* Right sidebar */}
           <aside className="story-aside">
 
             <div className="aside-badge">
@@ -428,8 +477,8 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
             </div>
 
             <div className="aside-note">
-              ✧ Story information is saved to Django
-              when you generate an outline.
+              ✧ Your story is saved to Django
+              when you generate it.
             </div>
 
           </aside>
@@ -437,13 +486,14 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
         </div>
       </div>
 
-      {/* PREVIEW MODAL */}
-
+      {/* Preview modal */}
       {preview && (
         <div
           className="preview-overlay"
           role="presentation"
-          onMouseDown={() => setPreview(false)}
+          onMouseDown={() =>
+            setPreview(false)
+          }
         >
 
           <section
@@ -451,13 +501,17 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="preview-title"
-            onMouseDown={e => e.stopPropagation()}
+            onMouseDown={e =>
+              e.stopPropagation()
+            }
           >
 
             <button
               className="preview-close"
               aria-label="Close preview"
-              onClick={() => setPreview(false)}
+              onClick={() =>
+                setPreview(false)
+              }
             >
               ×
             </button>
@@ -483,17 +537,24 @@ export default function CreateStory({ onBack, onGenerateOutline }) {
               <dd>{form.chapters}</dd>
 
               <dt>Setting</dt>
-              <dd>{form.setting || 'Not specified'}</dd>
+              <dd>
+                {form.setting || 'Not specified'}
+              </dd>
             </dl>
 
             <p className="preview-notice">
-              Your story information is saved in Django.
-              AI outline generation will be connected next.
+              Story information is saved to Django.
+              Generated chapter content will be
+              displayed when connected to the
+              Story Reader.
             </p>
 
             <button
               className="primary-button"
-              onClick={() => setPreview(false)}
+              type="button"
+              onClick={() =>
+                setPreview(false)
+              }
             >
               Continue Editing
             </button>
