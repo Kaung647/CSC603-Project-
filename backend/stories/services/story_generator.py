@@ -11,7 +11,11 @@ class StoryGenerationError(Exception):
 
 
 def generate_first_chapter(story:Story):
+    plan = story.outline[0] if story.outline else None
     prompt = f"""Write chapter 1 of a {story.genre} story titled {story.title}
+                Approved chapter plan: {json.dumps(plan) if plan else 'No approved plan'}
+                Full story arc: {json.dumps(story.outline) if story.outline else 'Not available'}
+                Follow the approved chapter 1 title and summary; preserve the planned arc while allowing later branching.
                 Chapter length: {story.chapter_length}
                 Story idea:{story.description}
                 writing style:{story.writing_style}
@@ -28,8 +32,8 @@ def generate_first_chapter(story:Story):
     try:
         raw = generate(prompt,json_mode=True)
         data = json.loads(raw)
-    except errors.APIError as e:
-        raise StoryGenerationError("Gemini is unavailable right now, please try again")
+    except (errors.APIError, RuntimeError, ValueError) as e:
+        raise StoryGenerationError(f"Gemini generation failed: {e}")
     except json.JSONDecodeError:
         raise StoryGenerationError("Gemini returned invalid JSON.")
 

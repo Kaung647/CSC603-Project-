@@ -30,7 +30,7 @@ function App() {
   const [user, setUser] = useState(() => { try { return JSON.parse(localStorage.getItem('storyforge_user')) } catch { return null } })
 
   useEffect(() => {
-    if (getToken()) currentUser().catch(() => { clearToken(); setUser(null) })
+    if (getToken()) currentUser().then(data => setUser(data.user || data)).catch(() => { clearToken(); setUser(null) })
   }, [])
 
   function handleAuthenticated(data) {
@@ -82,12 +82,14 @@ function App() {
     window.scrollTo(0, 0)
   }
 
-  function approveOutline(chapters) {
+  function approveOutline(chapters, backendStory) {
     const record = saveStory({ id: activeId, story: storyData, outline: chapters, chapters: [], boards: {} })
-    setActiveId(record.id)
+    setActiveId(storyData?.id || record.id)
     setApprovedChapters(chapters)
-    setSavedChapters([])
+    setStoryData(old => ({ ...old, backendStory }))
+    setSavedChapters(backendStory?.chapters || [])
     setSavedBoards({})
+    setStoryboardChapters(backendStory?.chapters || [])
     setPage('reader')
     window.scrollTo(0, 0)
   }
@@ -124,7 +126,7 @@ function App() {
         {user ? <div className="account-actions"><span className="welcome">Hi, {user.username}</span><button className="login-button" type="button" onClick={handleLogout}>Log Out</button></div> : <button className="login-button" type="button" onClick={() => openAuth('login')}>Log In <span>↗</span></button>}
       </header>
 
-      {page === 'login' ? <Login onNavigate={openAuth} onAuthenticated={handleAuthenticated} /> : page === 'register' ? <Register onNavigate={openAuth} onAuthenticated={handleAuthenticated} /> : page === 'forgot' ? <ForgotPassword onNavigate={openAuth} /> : page === 'library' ? <MyStories onCreate={openCreate} onOpen={item => openSaved(item)} onStoryboard={item => openSaved(item, true)} /> : page === 'storyboard' && storyData && storyboardChapters.length ? <Storyboard story={storyData} chapters={storyboardChapters} initialChapter={storyboardInitialChapter} initialBoards={savedBoards} onBoardsChange={updateBoards} onBack={() => { setPage('reader'); window.scrollTo(0, 0) }} /> : page === 'reader' && storyData && approvedChapters ? <StoryReader key={activeId || 'new'} story={storyData} outline={approvedChapters} storyId={activeId} initialChapters={savedChapters.length ? savedChapters : storyData.backendChapters || []} onBack={() => setPage('outline')} onStoryboard={openStoryboard} onChaptersChange={updateChapters} /> : page === 'outline' && storyData ? <StoryOutline key={JSON.stringify(storyData)} story={storyData} onBack={() => setPage('create')} onApproved={approveOutline} /> : page === 'create' ? <CreateStory onBack={() => setPage('home')} onGenerateOutline={data => { setActiveId(data.id || null); setStoryData(data); setPage('outline'); window.scrollTo(0, 0) }} /> : <main id="home">
+      {page === 'login' ? <Login onNavigate={openAuth} onAuthenticated={handleAuthenticated} /> : page === 'register' ? <Register onNavigate={openAuth} onAuthenticated={handleAuthenticated} /> : page === 'forgot' ? <ForgotPassword onNavigate={openAuth} /> : page === 'library' ? <MyStories onCreate={openCreate} onOpen={item => openSaved(item)} onStoryboard={item => openSaved(item, true)} /> : page === 'storyboard' && storyData && storyboardChapters.length ? <Storyboard story={storyData} chapters={storyboardChapters} initialChapter={storyboardInitialChapter} initialBoards={savedBoards} onBoardsChange={updateBoards} onBack={() => { setPage('reader'); window.scrollTo(0, 0) }} /> : page === 'reader' && storyData && approvedChapters ? <StoryReader key={activeId || 'new'} story={storyData} outline={approvedChapters} storyId={activeId} initialChapters={savedChapters.length ? savedChapters : storyData.backendStory?.chapters || []} onBack={() => setPage('outline')} onStoryboard={openStoryboard} onChaptersChange={updateChapters} /> : page === 'outline' && storyData ? <StoryOutline key={JSON.stringify(storyData)} story={storyData} onBack={() => setPage('create')} onApproved={approveOutline} /> : page === 'create' ? <CreateStory onBack={() => setPage('home')} onGenerateOutline={data => { setActiveId(data.id || null); setStoryData(data); setPage('outline'); window.scrollTo(0, 0) }} /> : <main id="home">
         <section className="hero">
           <div className="hero-glow glow-one" aria-hidden="true" />
           <div className="hero-glow glow-two" aria-hidden="true" />

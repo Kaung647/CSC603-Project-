@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from .services.story_generator import generate_first_chapter, StoryGenerationError, generate_next_chapter
 from .services.agents import AgentError, review_chapter
 from .services.memory import rebuild_memory, retrieve_context
+from .services.planning import plan_story, validate_outline, PlanningError
 from rest_framework.exceptions import APIException
 
 from .models import Story
@@ -123,20 +124,61 @@ class StoryListCreateView(generics.ListCreateAPIView):
     serializer_class = StorySerializer
 
     def get_queryset(self):
-        if self.request.user.is_authenticated:
-            return Story.objects.filter(user=self.request.user)
-        return Story.objects.none()
+        return Story.objects.filter(user=self.request.user).prefetch_related("chapters").order_by("-updated_at")
 
     def perform_create(self, serializer):
-        if self.request.user.is_authenticated:
-            story = serializer.save(user=self.request.user)
-        else:
-            story = serializer.save()
+        # Story creation is lightweight; generation starts when the user requests a plan.
+        serializer.save(user=self.request.user)
+
+
+class StoryOutlineView(APIView):
+    def get_story(self, request, pk):
+        return get_object_or_404(Story, pk=pk, user=request.user)
+
+    def get(self, request, pk):
+        story = self.get_story(request, pk)
+        return Response({"story_id": story.pk, "outline": story.outline, "status": story.status})
+
+    def post(self, request, pk):
+        story = self.get_story(request, pk)
+        if story.chapters.exists():
+            return Response({"detail": "Cannot regenerate a plan after chapter generation."}, status=400)
+        try:
+            outline = plan_story(story)
+        except PlanningError as exc:
+            return Response({"detail": str(exc)}, status=503)
+        story.outline = outline
+        story.status = "draft"
+        story.save(update_fields=["outline", "status", "updated_at"])
+        return Response({"story_id": story.pk, "outline": outline, "status": story.status})
+
+
+class ApproveOutlineView(APIView):
+    def post(self, request, pk):
+        story = get_object_or_404(Story, pk=pk, user=request.user)
+        if story.chapters.exists():
+            return Response({"detail": "This story already has generated chapters."}, status=400)
+        try:
+            outline = validate_outline(request.data.get("outline", story.outline), story.number_of_chapters)
+        except PlanningError as exc:
+            return Response({"detail": str(exc)}, status=400)
+        story.outline = outline
+        story.status = "approved"
+        story.save(update_fields=["outline", "status", "updated_at"])
         try:
             generate_first_chapter(story)
-        except StoryGenerationError as e:
-            story.delete()
-            raise GenerationUnavailable(str(e))
+        except StoryGenerationError as exc:
+            return Response({"detail": f"Outline saved, but Chapter 1 generation failed: {exc}"}, status=503)
+        story.refresh_from_db()
+        return Response(StorySerializer(story).data)
+
+
+class StoryDetailView(generics.RetrieveDestroyAPIView):
+    serializer_class = StorySerializer
+
+    def get_queryset(self):
+        return Story.objects.filter(user=self.request.user).prefetch_related("chapters")
+
 
 class NextChapterView(APIView):
     def post(self, request, pk):
@@ -145,6 +187,9 @@ class NextChapterView(APIView):
         choice = request.data.get("choice", "").strip()
         if not choice:
             return Response({"detail": "choice is required"}, status=400)
+
+        if story.chapters.count() >= story.number_of_chapters:
+            return Response({"detail": "This story has reached its chapter limit."}, status=400)
 
         if not story.chapters.exists():
             return Response({"detail": "no Chapter found"}, status=400)
