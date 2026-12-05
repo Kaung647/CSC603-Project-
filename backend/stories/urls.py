@@ -14,4 +14,9 @@ urlpatterns = [
     path("stories/<int:pk>/chapters/", views.NextChapterView.as_view(), name="story-next-chapter"),
     path("stories/<int:pk>/memory/", views.StoryMemoryView.as_view(), name="story-memory"),
     path("stories/<int:pk>/chapters/<int:chapter_id>/review/", views.StoryReviewView.as_view(), name="story-review"),
+        path(
+        "storyboard/generate/",
+        views.StoryboardImageView.as_view(),
+        name="storyboard-generate-image",
+    ),
 ]

@@ -12,8 +12,20 @@ from .services.memory import rebuild_memory, retrieve_context
 from .services.planning import plan_story, validate_outline, PlanningError
 from rest_framework.exceptions import APIException
 
+
 from .models import Story
 from .serializers import StorySerializer, ChapterSerializer
+
+from base64 import b64decode
+from pathlib import Path
+from uuid import uuid4
+
+from django.conf import settings
+
+from .services.cloudflare_images import (
+    CloudflareImageError,
+    generate_image,
+)
 
 User = get_user_model()
 
@@ -198,3 +210,54 @@ class NextChapterView(APIView):
         except StoryGenerationError as e:
             raise GenerationUnavailable(str(e))
         return Response(ChapterSerializer(chapter).data, status=201)
+
+class StoryboardImageView(APIView):
+    def post(self, request):
+        prompt = str(request.data.get("prompt", "")).strip()
+
+        if not prompt:
+            return Response(
+                {"detail": "prompt is required"},
+                status=400,
+            )
+
+        try:
+            image_data = generate_image(
+                prompt,
+                request.data.get("steps", 4),
+            )
+
+            _, encoded_image = image_data.split(",", 1)
+
+            image_directory = (
+                Path(settings.MEDIA_ROOT) / "storyboard"
+            )
+            image_directory.mkdir(
+                parents=True,
+                exist_ok=True,
+            )
+
+            filename = f"{uuid4().hex}.jpg"
+            image_path = image_directory / filename
+
+            image_path.write_bytes(
+                b64decode(encoded_image)
+            )
+
+            image_url = request.build_absolute_uri(
+                f"{settings.MEDIA_URL}storyboard/{filename}"
+            )
+
+            return Response(
+                {
+                    "image_url": image_url,
+                    "model": "flux-1-schnell",
+                },
+                status=201,
+            )
+
+        except CloudflareImageError as error:
+            return Response(
+                {"detail": str(error)},
+                status=503,
+            )
