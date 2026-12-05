@@ -2,8 +2,8 @@ import json
 from .llm import generate
 from ..models import Chapter, Story
 from google.genai import errors
-from .agents import AgentError, write_next_chapter
 from .memory import rebuild_memory
+from .agents import AgentError, write_next_chapter, extract_facts
 
 class StoryGenerationError(Exception):
     pass
@@ -53,6 +53,10 @@ def generate_first_chapter(story:Story):
         summary=data["summary"]
     )
     rebuild_memory(story)
+    try:
+        extract_facts(chapter)
+    except AgentError:
+        pass
     return chapter
 
 def generate_next_chapter(story, choice):
