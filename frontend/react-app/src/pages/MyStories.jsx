@@ -1,9 +1,25 @@
-import { useMemo, useState } from 'react'
-import { listStories, removeStory } from '../utils/storyLibrary'
 import './MyStories.css'
+import { useEffect, useMemo, useState } from 'react'
+import { getStories, deleteStory as deleteStoryApi } from '../utils/api'
+
+function toLibraryItem(s) {
+  return {
+    id: s.id,
+    story: { ...s, chapters: s.number_of_chapters },
+    outline: s.outline || [],
+    chapters: s.chapters || [],
+    boards: {},
+    updatedAt: s.updated_at,
+  }
+}
 
 export default function MyStories({ onCreate, onOpen, onStoryboard }) {
-  const [stories, setStories] = useState(() => listStories())
+  const [stories, setStories] = useState([])
+  useEffect(() => {
+    getStories()
+      .then(data => setStories(data.map(toLibraryItem)))
+      .catch(() => {})
+}, [])
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('All genres')
   const [confirmId, setConfirmId] = useState(null)
@@ -12,9 +28,9 @@ export default function MyStories({ onCreate, onOpen, onStoryboard }) {
     const name = (item.story?.title || 'Untitled Story').toLowerCase()
     return name.includes(query.toLowerCase()) && (genre === 'All genres' || item.story?.genre === genre)
   })
-  function deleteStory(id) {
-    removeStory(id)
-    setStories(listStories())
+  async function deleteStory(id) {
+    await deleteStoryApi(id)
+    setStories(old => old.filter(item => item.id !== id))
     setConfirmId(null)
   }
   return <main className="library-page"><div className="library-wrap">
