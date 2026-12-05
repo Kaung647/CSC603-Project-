@@ -172,3 +172,13 @@ export function approveStoryOutline(storyId, outline) {
     method: 'POST', body: JSON.stringify({ outline }),
   })
 }
+
+export function generateStoryboardImage(prompt, steps = 4) {
+  return request('/storyboard/generate/', {
+    method: 'POST',
+    body: JSON.stringify({
+      prompt,
+      steps,
+    }),
+  })
+}
