@@ -1,5 +1,5 @@
 import re
-
+from django.db.models import Q
 from ..models import StoryMemory
 
 STOP_WORDS = {
@@ -28,7 +28,7 @@ def remember(story, key, value, kind="fact", source_chapter=None, confidence=1.0
 
 
 def rebuild_memory(story):
-    story.memories.all().delete()
+    story.memories.filter(Q(source_chapter__isnull=True) | Q(kind=...)).delete()
     remember(story, "story premise", story.description)
     remember(story, "main character", f"{story.main_character}: {story.character_description}", "character")
     remember(story, "setting", story.setting, "setting")

@@ -59,6 +59,10 @@ Avoid contradicting the relevant memory and do not mention the writing process."
     )
     remember(story, f"chapter {number} summary", chapter.summary, "event", number, 0.9)
     remember(story, f"chapter {number} choice", choice, "event", number, 0.95)
+    try:
+        extract_facts(chapter)
+    except AgentError:
+        pass
     return chapter
 
 
@@ -84,3 +88,36 @@ suggestions (array of strings), summary (one concise paragraph)."""
         suggestions=data.get("suggestions", []), summary=data.get("summary", ""),
     )
     return review
+
+def extract_facts(chapter):
+    story = chapter.story
+    prompt = f"""
+        You are the Fact Extractor for the story '{story.title}'.
+        Read chapter {chapter.number} below and list the lasting facts it establishes.
+
+        Only include facts that should stay true later in the story, such as:
+        - character traits (examples: age, appearance, personality)
+        - abilities and limits(examples: can't swim, knows magic)
+        - fears
+        - relationships between characters
+        - details about places
+
+        Do NOT include plot events (what happened in this chapter).
+
+        Chapter text:
+        {chapter.text}
+
+        Return only JSON in this format:
+        {{"facts": [{{"subject": "...", "attribute": "...", "value": "...", "kind": "..."}}]}}
+        kind must be one of: character, setting, fact.
+    """
+    data = _json(prompt)
+    facts = data.get("facts", [])
+
+    for fact in facts:
+        if not all(k in fact for k in ("subject", "attribute", "value", "kind")):
+            continue
+        key = f"{fact['subject']}: {fact['attribute']}"
+        remember(story, key, fact["value"], fact["kind"], chapter.number)
+
+    return facts

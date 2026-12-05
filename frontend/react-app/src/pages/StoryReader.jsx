@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './StoryReader.css'
-import { nextChapter, reviewChapter } from '../utils/api'
+import { nextChapter, reviewChapter, getStoryMemory } from '../utils/api'
 
 const FALLBACK_CHOICES = [
   {
@@ -96,6 +96,7 @@ export default function StoryReader({
   const [current, setCurrent] = useState(chapters.length - 1)
   const [notice, setNotice] = useState('')
   const [working, setWorking] = useState(false)
+  const [memory, setMemory] = useState([])
 
   const chapter = chapters[current]
   const chapterChoices = choicesForChapter(chapter)
@@ -109,6 +110,13 @@ export default function StoryReader({
   useEffect(() => {
     setSelected(chapterChoices[0]?.id || 'A')
   }, [chapter.number, chapterChoices.length])
+
+  useEffect(() => {
+    if (!storyId) return
+    getStoryMemory(storyId)
+      .then(data => setMemory(data))
+      .catch(() => {})
+  }, [storyId, chapters.length])
 
   async function continueStory() {
     if (!isLatest) {
@@ -268,6 +276,17 @@ export default function StoryReader({
                   Chapter {item.number}: {item.title}
                 </button>
               ))}
+            </div>
+            <div className="reader-memory">
+              <h3>Story Memory</h3>
+              {memory
+                .filter(item=> item.kind !== 'event' )
+                .map(item =>(
+                  <p key ={item.id}>
+                    <strong>{item.key}</strong>: {item.value}
+                  </p>
+                
+                ))}
             </div>
 
             <div className="reader-choices">

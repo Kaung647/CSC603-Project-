@@ -10,6 +10,8 @@ class Story(models.Model):
         ("Mystery", "Mystery"),
         ("Sci-Fi", "Science Fiction"),
         ("Adventure", "Adventure"),
+        ("Drama", "Drama"),
+        ("Science Fiction", "Science Fiction")
     ]
 
     STATUS_CHOICES = [
