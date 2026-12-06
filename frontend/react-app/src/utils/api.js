@@ -182,3 +182,49 @@ export function generateStoryboardImage(prompt, steps = 4) {
     }),
   })
 }
+// Persist storyboard scene metadata and image references to Django.
+// Save storyboard scenes and image references to Django
+export function saveStoryboardScenes(storyId, chapterNumber, scenes) {
+  return request(`/stories/${storyId}/storybook/`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      chapter_number: chapterNumber,
+      scenes,
+    }),
+  })
+}
+
+// Retrieve saved storyboard scenes from Django
+export function getStoryboardScenes(storyId) {
+  return request(`/stories/${storyId}/storybook/`)
+}
+
+// Fetch the illustrated storybook PDF from Django
+export async function fetchIllustratedBookPdf(storyId) {
+  const token = getToken()
+
+  const response = await fetch(
+    `${API_URL}/stories/${storyId}/export/pdf/`,
+    {
+      method: 'GET',
+      headers: {
+        ...(token ? { Authorization: `Token ${token}` } : {}),
+      },
+    }
+  )
+
+  if (!response.ok) {
+    let message = `PDF export failed (HTTP ${response.status})`
+
+    try {
+      const data = await response.json()
+      message = data.detail || message
+    } catch {
+      // Django may return an HTML error page
+    }
+
+    throw new Error(message)
+  }
+
+  return response.blob()
+}

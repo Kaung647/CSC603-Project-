@@ -2,6 +2,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("stories/<int:pk>/storybook/", views.StoryboardScenesView.as_view(), name="storybook-scenes"),
+    path("stories/<int:pk>/export/pdf/", views.StorybookExportView.as_view(), name="storybook-export"),
     path("health/", views.health_check, name="health_check"),
     path("auth/register/", views.RegisterView.as_view(), name="auth-register"),
     path("auth/login/", views.LoginView.as_view(), name="auth-login"),

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './StoryReader.css'
-import { nextChapter, reviewChapter, getStoryMemory } from '../utils/api'
+import { nextChapter, reviewChapter, getStoryMemory, fetchIllustratedBookPdf } from '../utils/api'
 
 const FALLBACK_CHOICES = [
   {
@@ -181,6 +181,42 @@ export default function StoryReader({
     }
   }
 
+  async function openIllustratedBook(download = false) {
+    if (!storyId) {
+      setNotice('Save this story to Django before exporting a PDF.')
+      return
+    }
+    // Open the preview tab immediately so Safari does not block it.
+    const previewTab = download ? null : window.open('', '_blank')
+    if (previewTab) previewTab.document.title = 'Preparing illustrated book...'
+    setWorking(true)
+    setNotice('Preparing your illustrated storybook PDF...')
+    try {
+      const blob = await fetchIllustratedBookPdf(storyId)
+      const url = URL.createObjectURL(blob)
+      if (download) {
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `storyforge-${storyId}.pdf`
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+      } else if (previewTab) {
+        previewTab.location.href = url
+      } else {
+        window.open(url, '_blank')
+      }
+      setNotice(download ? 'PDF download started.' : 'Illustrated book preview opened.')
+      // Keep blob URLs alive long enough for the browser to load/download.
+      setTimeout(() => URL.revokeObjectURL(url), 120000)
+    } catch (error) {
+      if (previewTab) previewTab.close()
+      setNotice(error.message || 'Could not export the illustrated book.')
+    } finally {
+      setWorking(false)
+    }
+  }
+
   function saveProgress() {
     localStorage.setItem(storageKey, JSON.stringify(chapters))
     setNotice('Story saved in this browser.')
@@ -253,6 +289,18 @@ export default function StoryReader({
               >
                 ▣ Generate Storyboard
               </button>
+              {storyId && (
+                <>
+                  <button className="draft-button" type="button" disabled={working}
+                    onClick={() => openIllustratedBook(false)}>
+                    Preview Illustrated Book
+                  </button>
+                  <button className="draft-button" type="button" disabled={working}
+                    onClick={() => openIllustratedBook(true)}>
+                    Download PDF
+                  </button>
+                </>
+              )}
             </div>
 
             {notice && (
