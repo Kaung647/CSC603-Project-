@@ -113,3 +113,18 @@ class AgentReview(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+class StoryboardScene(models.Model):
+    # Matches the existing SQLite table used by the original storyboard feature.
+    story = models.ForeignKey(Story, on_delete=models.CASCADE, related_name="storyboard_scenes")
+    chapter_number = models.PositiveIntegerField()
+    scene_number = models.PositiveIntegerField()
+    title = models.CharField(max_length=200)
+    caption = models.TextField()
+    prompt = models.TextField()
+    style = models.CharField(max_length=50)
+    ratio = models.CharField(max_length=5)
+    image = models.ImageField(upload_to="storyboard/", blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["chapter_number", "scene_number"]

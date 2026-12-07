@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './Storyboard.css'
-import { generateStoryboardImage } from '../utils/api'
+import { generateStoryboardImage, saveStoryboardScenes, getStoryboardScenes } from '../utils/api'
 
 const STYLES = [
   'Cinematic',
@@ -103,7 +103,11 @@ export default function Storyboard({
       return initialBoards
     }
 
-    return {}
+    try {
+      return JSON.parse(localStorage.getItem(`ai-storyboard-${story.title}-${story.protagonist}`) || '{}') || {}
+    } catch {
+      return {}
+    }
   })
 
   const [message, setMessage] = useState('')
@@ -121,6 +125,33 @@ export default function Storyboard({
     ) || chapters[0]
 
   const scenes = boards[chapter.number] || []
+  // Retrieve previously saved scenes when opening a story. Keep browser-only
+  // images when the database has no image reference yet.
+  useEffect(() => {
+    if (!storyId) return
+    let active = true
+    getStoryboardScenes(storyId).then(saved => {
+      if (!active || !Array.isArray(saved)) return
+      setBoards(previous => {
+        const next = { ...previous }
+        for (const row of saved) {
+          const number = Number(row.chapter_number)
+          const id = `${number}-${row.scene_number}`
+          const existing = (next[number] || []).find(item => item.id === id)
+          const item = {
+            ...existing, ...row, id,
+            image: row.image_url || existing?.image || null,
+            version: existing?.version || 1,
+          }
+          next[number] = [...(next[number] || []).filter(item => item.id !== id), item]
+            .sort((a, b) => Number(a.id.split('-').pop()) - Number(b.id.split('-').pop()))
+        }
+        return next
+      })
+    }).catch(error => { if (active) setMessage(`Could not load saved scenes: ${error.message}`) })
+    return () => { active = false }
+  }, [storyId])
+
 
   useEffect(() => {
     onBoardsChange?.(boards)
@@ -232,13 +263,31 @@ export default function Storyboard({
     }))
   }
 
-  function saveStoryboard() {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify(boards)
-    )
-
-    setMessage('Storyboard saved successfully.')
+  async function saveStoryboard() {
+    localStorage.setItem(storageKey, JSON.stringify(boards))
+    if (!storyId) {
+      setMessage('Saved in this browser only. Open a saved Django story to export images.')
+      return
+    }
+    setMessage('Saving storyboard images to Django...')
+    try {
+      // Save every chapter, not just the chapter currently selected.
+      for (const [number, chapterScenes] of Object.entries(boards)) {
+        if (!chapterScenes.length) continue
+        await saveStoryboardScenes(storyId, Number(number), chapterScenes.map((scene, index) => ({
+          scene_number: Number(scene.id?.split('-').pop()) || index + 1,
+          title: scene.title || '',
+          caption: scene.caption || '',
+          prompt: scene.prompt || '',
+          style: scene.style || style,
+          ratio: scene.ratio || ratio,
+          image_url: scene.image || scene.image_url || '',
+        })))
+      }
+      setMessage('Storyboard images saved to Django. They are ready for PDF export.')
+    } catch (error) {
+      setMessage(`Saved locally, but Django save failed: ${error.message}`)
+    }
   }
 
   return (

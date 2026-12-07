@@ -1,12 +1,18 @@
-CSC 603 – AI-Powered Novel and Story Generator
+StoryForge AI
+
+Multi-Agent Story Generation & Interactive Storytelling
 
 CSC 603 – Generative AI | Fall 2026
 
+Team Members: Brandon Sanchez, Kaung Khant Kyaw, Johnson Ni
+
 1. Project Overview
 
-Our project is an AI-powered web application that allows users to create personalized stories and novels using Generative AI. Users can customize their stories, generate chapter outlines, develop interactive storylines, and create visual storyboards.
+StoryForge AI is an AI-powered web application that allows users to create personalized, interactive stories using Generative AI.
 
-Unlike basic AI story generators, our application uses a Multi-Agent AI System and Retrieval-Augmented Generation (RAG) to improve story consistency, character development, and plot continuity across multiple chapters.
+The application combines three specialized AI agents, Retrieval-Augmented Generation (RAG), and interactive branching to generate stories while maintaining character and plot consistency across chapters.
+
+Users can customize their stories, generate chapter outlines, make decisions that influence the storyline, and create AI-powered visual storyboards.
 
 2. Technologies Used
 
@@ -16,129 +22,120 @@ Backend	Python, Django, Django REST Framework
 AI Model	Google Gemini API
 AI Architecture	Planning, Writing, and Review Agents
 Story Memory	RAG-based Memory System
+Image Generation	Cloudflare Workers AI
 Database	SQLite
+Authentication	Django Token Authentication
 Version Control	GitHub
 
 3. Main Features
 
-Story Creation and Customization
+Story Creation: Customize the title, genre, writing style, characters, setting, chapter count, and target audience.
 
-Users can enter a story title, description, genre, writing style, characters, setting, chapter count, and ending preferences.
+Multi-Agent AI System:
 
-Multi-Agent AI Story Generation
+* Planning Agent: Generates structured chapter outlines.
+* Writing Agent: Creates chapters using the approved outline and previous story context.
+* Review Agent: Evaluates story quality and consistency.
 
-Our application includes three specialized AI agents:
+RAG Story Memory: Stores and retrieves important character details, events, and plot information to improve continuity.
 
-* Planning Agent: Generates structured chapter outlines based on user input.
-* Writing Agent: Generates full story chapters using the approved outline and previous story context.
-* Review Agent: Evaluates character consistency, plot continuity, and overall story quality.
+Interactive Branching: Allows users to choose how the story continues, influencing subsequent AI-generated chapters.
 
-RAG Story Memory
+AI Storyboard Studio: Creates editable scene plans, captions, and image prompts, with Cloudflare Workers AI integration for illustration generation.
 
-The application stores and retrieves important story information, including character details, previous events, and plot developments. This helps the AI maintain consistency when generating additional chapters.
+Story Management: Supports user authentication, saved stories, and continued story generation.
 
-Interactive Story Branching
+4. System Architecture
 
-Users can select different choices after reading a chapter. The AI generates the next chapter based on the selected decision.
+User
+  |
+React Frontend
+  |
+Django REST API
+  |
+  |---- Google Gemini
+  |       |---- Planning Agent
+  |       |---- Writing Agent
+  |       |---- Review Agent
+  |
+  |---- RAG Story Memory
+  |
+  |---- SQLite Database
+  |
+  |---- Cloudflare Workers AI
+          |
+          AI Storyboard Images
 
-AI Storyboard Studio
+5. User Workflow
 
-Users can select chapters, generate scene plans, edit captions, and customize illustration styles.
+1. Create Story: Enter story preferences and character details.
+2. Generate Outline: Planning Agent creates chapter titles and summaries.
+3. Approve Outline: Review or edit the generated outline.
+4. Generate Chapters: Writing Agent produces story content.
+5. Review & Memory: Review Agent evaluates chapters while RAG retrieves relevant context.
+6. Interactive Branching: Choose decisions that influence future chapters.
+7. Storyboard Studio: Generate scene plans and request AI illustrations.
+8. Save & Continue: Access saved stories through My Stories.
 
-AI-generated storyboard images are currently under development.
+6. Testing
 
-Story Management and Authentication
+The application was tested using sample stories, including The Lost Kingdom and The Last Signal.
 
-Users can register, log in, create stories, and access their saved content through the My Stories page.
+Successfully tested:
 
-4. User Workflow
+* AI-generated outlines and chapters.
+* React-to-Django API integration.
+* Story and chapter database storage.
+* RAG memory retrieval.
+* Interactive story continuation.
+* Storyboard scene planning.
 
-The application follows this process:
+Cloudflare Workers AI image generation has been integrated and requires final end-to-end verification.
 
-1. Create Story
-Users enter their story ideas and preferences.
-
-2. AI Planning Agent
-Gemini generates a structured outline with chapter titles and summaries.
-
-3. Review and Approve Outline
-Users can edit, regenerate, or approve the AI-generated outline.
-
-4. AI Writing Agent
-Gemini generates full chapter content based on the approved outline.
-
-5. AI Review Agent and RAG Memory
-The system reviews story consistency and retrieves important information from previous chapters.
-
-6. Interactive Story Branching
-Users choose how the story continues, and the AI generates additional chapters.
-
-7. Storyboard Studio
-Users generate scene descriptions and prepare visual storyboards.
-
-8. Save and Continue
-Users can save their stories and return to continue writing.
-
-5. Testing and Evaluation
-
-We tested the application using sample stories, including The Lost Kingdom and The Last Signal.
-
-Testing included:
-
-* Creating stories through the React interface.
-* Generating real AI chapter outlines.
-* Generating full chapters using Gemini.
-* Saving story information in SQLite.
-* Retrieving stored story memories through the RAG API.
-* Creating storyboard scene plans.
-
-For consistency testing, we established character details such as age, abilities, relationships, and important objects to evaluate whether the AI remembers them across chapters.
-
-Additional testing will focus on measuring contradictions, verifying Review Agent feedback, and checking whether retrieved memories improve story continuity.
-
-6. How to Run the Project
+7. Installation
 
 GitHub Repository:
 https://github.com/Kaung647/CSC603-Project
 
-Clone the Repository
+Clone Repository
 
 git clone https://github.com/Kaung647/CSC603-Project.git
 cd CSC603-Project
 
-Run the React Frontend
+Backend Setup
+
+cd backend
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+
+Create backend/.env with the required credentials:
+
+GEMINI_API_KEY=your_gemini_api_key
+CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
+CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
+
+Frontend Setup
+
+Open another terminal from the project root:
 
 cd frontend/react-app
 npm install
 npm run dev
 
 Frontend: http://localhost:5173/
-
-Run the Django Backend
-
-Open another terminal from the project root:
-
-cd backend
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
-
 Backend: http://127.0.0.1:8000/
 
-Note: Gemini functionality requires a valid API key configured in the backend environment.
+8. Challenges & Future Improvements
 
-7. Team Members
+Development challenges included AI API quotas, multi-agent coordination, and maintaining story consistency across chapters.
 
-* Brandon Sanchez
-* Kaung Khant Kyaw
-* Johnson Ni
+Future improvements include longer stories, more advanced RAG memory, improved character consistency, and additional storyboard illustration styles.
 
-8. Next Steps
+9. Conclusion
 
-Our primary remaining development task is implementing AI storyboard image generation.
+StoryForge AI demonstrates how Generative AI, multi-agent systems, RAG memory, and interactive branching can work together to create personalized storytelling experiences.
 
-After completing image generation, we will conduct final testing of the Multi-Agent AI system, RAG memory, character consistency, interactive branching, and story management.
-
-Our goal is to deliver a complete AI-powered storytelling application that combines creative writing, interactive decision-making, and visual storytelling.
+By integrating React, Django, Gemini, SQLite, and Cloudflare Workers AI, the project combines AI-assisted creative writing with interactive and visual storytelling.

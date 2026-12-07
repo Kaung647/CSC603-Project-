@@ -1,4 +1,4 @@
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -13,7 +13,7 @@ from .services.planning import plan_story, validate_outline, PlanningError
 from rest_framework.exceptions import APIException
 
 
-from .models import Story
+from .models import Story, Chapter, StoryboardScene
 from .serializers import StorySerializer, ChapterSerializer
 
 from base64 import b64decode
@@ -261,3 +261,79 @@ class StoryboardImageView(APIView):
                 {"detail": str(error)},
                 status=503,
             )
+
+class StoryboardScenesView(APIView):
+    def put(self, request, pk):
+        story = get_object_or_404(Story, pk=pk, user=request.user)
+        try:
+            chapter_number = int(request.data.get("chapter_number"))
+        except (TypeError, ValueError):
+            return Response({"detail": "Valid chapter_number is required."}, status=400)
+        get_object_or_404(Chapter, story=story, number=chapter_number)
+        scenes = request.data.get("scenes", [])
+        if not isinstance(scenes, list) or len(scenes) > 30:
+            return Response({"detail": "Expected up to 30 scenes."}, status=400)
+
+        from urllib.parse import urlparse, unquote
+        from django.db import transaction
+        media_prefix = settings.MEDIA_URL.rstrip("/") + "/storyboard/"
+        expected_host = urlparse(request.build_absolute_uri("/")).netloc
+        with transaction.atomic():
+            for index, scene in enumerate(scenes, 1):
+                if not isinstance(scene, dict):
+                    return Response({"detail": "Invalid scene."}, status=400)
+                try:
+                    number = int(scene.get("scene_number", index))
+                except (TypeError, ValueError):
+                    return Response({"detail": "Invalid scene number."}, status=400)
+                if not 1 <= number <= 30:
+                    return Response({"detail": "Scene number must be between 1 and 30."}, status=400)
+                defaults = {
+                    "title": str(scene.get("title") or "")[:200],
+                    "caption": str(scene.get("caption") or ""),
+                    "prompt": str(scene.get("prompt") or ""),
+                    "style": str(scene.get("style") or "Cinematic")[:50],
+                    "ratio": str(scene.get("ratio") or "16:9")[:5],
+                }
+                image_url = str(scene.get("image_url") or "")
+                if image_url:
+                    parsed = urlparse(image_url)
+                    # Only accept a path served from our own media endpoint.
+                    if parsed.netloc and parsed.netloc != expected_host:
+                        return Response({"detail": "Image must be hosted by this application."}, status=400)
+                    if not parsed.path.startswith(media_prefix):
+                        return Response({"detail": "Invalid storyboard image URL."}, status=400)
+                    filename = unquote(parsed.path[len(media_prefix):])
+                    if not filename or "/" in filename or "\\" in filename or filename in (".", ".."):
+                        return Response({"detail": "Invalid image filename."}, status=400)
+                    relative_path = "storyboard/" + filename
+                    if not (Path(settings.MEDIA_ROOT) / relative_path).is_file():
+                        return Response({"detail": "Storyboard image file not found."}, status=400)
+                    defaults["image"] = relative_path
+                # Missing image_url preserves any previously saved image.
+                StoryboardScene.objects.update_or_create(
+                    story=story, chapter_number=chapter_number, scene_number=number,
+                    defaults=defaults,
+                )
+        return Response({"saved": len(scenes)})
+
+    def get(self, request, pk):
+        story = get_object_or_404(Story, pk=pk, user=request.user)
+        return Response([{
+            "chapter_number": scene.chapter_number, "scene_number": scene.scene_number,
+            "title": scene.title, "caption": scene.caption, "prompt": scene.prompt,
+            "style": scene.style, "ratio": scene.ratio,
+            "image_url": request.build_absolute_uri(scene.image.url) if scene.image else "",
+        } for scene in StoryboardScene.objects.filter(story=story)])
+
+
+class StorybookExportView(APIView):
+    def get(self, request, pk):
+        story = get_object_or_404(Story, pk=pk, user=request.user)
+        if not story.chapters.exists():
+            return Response({"detail": "Generate at least one chapter before exporting."}, status=400)
+        from .services.storybook_export import create_storybook_pdf
+        pdf = create_storybook_pdf(story)
+        response = HttpResponse(pdf, content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="storyforge-{story.pk}.pdf"'
+        return response
