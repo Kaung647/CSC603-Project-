@@ -40,6 +40,7 @@ Return ONLY a JSON object with an 'chapters' array of exactly {story.number_of_c
 objects, each with 'number', 'title', and 'summary' (2-3 sentences). No markdown."""
     try:
         data = json.loads(generate(prompt, json_mode=True))
-        return validate_outline(data.get("chapters"), story.number_of_chapters)
+        chapters = data if isinstance(data, list) else data.get("chapters")
+        return validate_outline(chapters, story.number_of_chapters)
     except (errors.APIError, RuntimeError, ValueError, TypeError, json.JSONDecodeError) as exc:
         raise PlanningError(f"Planning Agent could not generate a valid outline: {exc}") from exc
